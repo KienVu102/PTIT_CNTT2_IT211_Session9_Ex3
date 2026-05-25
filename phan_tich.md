@@ -1,0 +1,7 @@
+# Phân tích: Tối ưu hiệu năng bằng Parameterized Logging {} thay cho toán tử cộng chuỗi (+)
+
+Sử dụng Parameterized Logging với cặp dấu ngoặc nhọn `{}` mang lại hiệu năng vượt trội hơn hẳn so với việc sử dụng toán tử cộng chuỗi `+` vì các lý do sau:
+
+1. **Tránh khởi tạo vùng nhớ String vô điều kiện:** Khi sử dụng toán tử `+` (ví dụ: `"SP: " + productId + ", SL: " + qty`), Java JVM sẽ luôn luôn thực hiện việc cộng chuỗi và cấp phát một vùng nhớ mới trên Heap Memory cho chuỗi kết quả đó, **bất kể Log Level đó có đang được bật hay không** (ví dụ log level hiện tại của hệ thống là `WARN` nhưng code vẫn chạy phép cộng chuỗi cho lệnh `log.info`).
+2. **Cơ chế Lazy Evaluation (Đánh giá trì hoãn) của Parameterized `{}`:** Khi truyền tham số qua `{}` (ví dụ: `log.info("... {} ... {}", var1, var2)`), thư viện SLF4J sẽ thực hiện một bước kiểm tra trước: *Log level INFO có đang được bật không?* * Nếu **KHÔNG** được bật, SLF4J sẽ lập tức bỏ qua lệnh log mà không hề tốn tài nguyên để dựng hay tính toán chuỗi String.
+    * Nếu **CÓ** được bật, lúc này việc gán các giá trị `var1`, `var2` vào vị trí `{}` mới được thực hiện. Điều này giúp hệ thống tiết kiệm cực kỳ nhiều tài nguyên CPU và bộ nhớ RAM trên môi trường Production nơi hàng nghìn bản ghi log được sinh ra mỗi giây.
